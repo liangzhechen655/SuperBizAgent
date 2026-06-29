@@ -1,0 +1,96 @@
+server:
+  port: 9900
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+file:
+  upload:
+    path: ./internal-docs
+    allowed-extensions: txt,md
+
+milvus:
+  host: localhost
+  port: 19530
+  username: ""
+  password: ""
+  database: default
+  timeout: 10000
+
+# Spring AI Alibaba DashScope configuration
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/super_biz_agent?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  ai:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:your-api-key-here}
+      chat:
+        options:
+          timeout: 180000
+      retry:
+        max-attempts: 3
+        backoff:
+          initial-interval: 2000
+          multiplier: 2
+          max-interval: 10000
+    mcp:
+      client:
+        # MCP Client 总开关。
+        # false 表示当前项目不会真的连接 MCP Server，也不会加载远程 MCP 工具。
+        # 如果改成 true，Spring AI 会按下面的 SSE 配置去连接远程 MCP Server。
+        enabled: false
+        # 当前配置预留的 MCP Server 名称，用于日志、连接标识和工具来源区分。
+        name: tencent-mcp-server
+        # MCP Client 版本标识，不是业务版本。
+        version: 1.0.0
+        # 调用 MCP Server 的超时时间。
+        request-timeout: 60s
+        # ASYNC 表示异步客户端模式。
+        type: ASYNC
+        sse:
+          connections:
+            # 这里预留的是腾讯云 CLS 相关 MCP 连接。
+            # CLS 通常指 Cloud Log Service，适合让 Agent 查询云日志、告警、链路排查数据。
+            tencent-cls:
+              # MCP Server 的基础地址。
+              url: https://mcp-api.tencent-cloud.com
+              # MCP SSE 连接端点。真实项目里这里需要换成有效的 endpoint。
+              sse-endpoint: /sse/92XXXXXXXXb4
+
+# DashScope Embedding API configuration
+dashscope:
+  api:
+    key: ${DASHSCOPE_API_KEY:your-api-key-here}
+  embedding:
+    model: text-embedding-v4
+
+# Document chunking configuration
+document:
+  chunk:
+    max-size: 800
+    overlap: 100
+
+# RAG configuration
+rag:
+  top-k: 3
+  model: "qwen3-max"
+
+# Prometheus configuration
+prometheus:
+  base-url: http://localhost:9090
+  timeout: 10
+  mock-enabled: false
+
+# CLS configuration
+cls:
+  mock-enabled: true
+
+business:
+  analysis:
+    ppt:
+      output-dir: output/business-analysis-ppt
